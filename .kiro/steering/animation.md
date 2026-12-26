@@ -1,28 +1,40 @@
 ---
-inclusion: fileMatch
-fileMatchPattern:
-  - "src/**/*.tsx"
-  - "src/**/*.ts"
+inclusion: alwaysMatch
 ---
 
 # Synegrow Instant — Animation Steering
 
-## Library responsibilities
-- **GSAP (+ ScrollTrigger)**: scroll-driven storytelling (ScrollStory sections, route path draws, timeline choreography). Register plugins once in an isolated client module.
-- **Motion (framer-motion)**: component-level interactions — reveals, hover/press feedback, drawers, toasts, page transitions.
-- **Lenis**: smooth scrolling, wrapped in a single provider so it can be disabled per surface; never hijack scroll for effects.
-- **Lottie**: only where genuinely useful (empty states, celebration moments); always lazy-loaded.
+## Libraries
+- **GSAP + ScrollTrigger:** Complex scroll-driven storytelling, pinned sequences, parallax on the public site.
+- **Lenis:** Smooth scrolling (wraps the page; integrates with GSAP ScrollTrigger).
+- **Motion (Framer Motion):** Component-level interactions, enter/exit animations, layout animations in the app.
+- **Lottie:** Only where a hand-crafted illustration animation genuinely improves the experience; do not use as a default.
 
-## Component inventory (build as reusable components in `src/components/motion/`)
-Reveal, CountUp, Marquee, TiltCard, MagneticButton, ScrollStory, RoutePath, LiveMap, ChartCard, Skeleton, Toast, Drawer, CommandPalette, and page transitions. These are the only sanctioned animation entry points; features compose them rather than writing bespoke timelines.
+## Timing
+- Micro-interactions (hover, press, toggle): **150–250 ms**
+- Section reveals (scroll-triggered): **500–700 ms** with ease-out
+- Page transitions: smooth, never blocking navigation
 
-## Timing and performance standards
-- Micro-interactions: 150–250ms. Section reveals: 500–700ms.
-- Animate `transform` and `opacity` only; avoid animating layout properties (width/top/left) or box-shadow-heavy paint work.
-- Target 60fps; animation code stays isolated in motion components so the rest of the tree doesn't rerender. Keep animation code client-only and out of server components.
-- Kill/cleanup all GSAP timelines and ScrollTrigger instances on unmount; avoid layout thrash and unnecessary re-renders.
+## Performance rules
+- Animate only `transform` and `opacity` where possible — avoid layout-triggering properties.
+- Target **60 fps**; test on a mid-range Android device.
+- Avoid unnecessary rerenders from animation state.
+- Keep animation code isolated in `src/components/motion/` or co-located in feature modules — never inline complex GSAP timelines in page components.
+- Lazy-load GSAP, Lenis, and Lottie on the client side.
 
-## Accessibility
-- Respect `prefers-reduced-motion` in every animated component (CSS fallback is global; JS-driven animation must check the media query and reduce to opacity-only or static states).
-- Never make content or actions unreachable without animation; motion is enhancement, not a gate.
-- No scroll hijacking; no pinned scroll sequences on mobile layouts.
+## Reduced motion
+- When `prefers-reduced-motion: reduce` is active: disable pinning, parallax, continuous loops.
+- Content must show immediately — never depend on animation to reveal information.
+- Fade-in with a short duration is acceptable; scroll-linked transforms are not.
+
+## Mobile behaviour
+- On screens under 768px, pinned scroll sequences become simple stacked reveals.
+- Avoid scroll hijacking on mobile.
+- Touch interactions should feel instant — no animation delay before a tap registers.
+
+## Shared animated components (to be built in Phase 1)
+`Reveal`, `CountUp`, `Marquee`, `TiltCard`, `MagneticButton`, `ScrollStory`, `RoutePath`, `LiveMap`, `ChartCard`, `Skeleton`, `Toast`, `Drawer`, `CommandPalette`, page transitions.
+
+## App screens
+- Motion shows change, loading, or status — it never delays a click.
+- Keep the app workspace calm; reserve expressive animation for the marketing site.

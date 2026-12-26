@@ -1,36 +1,47 @@
 ---
-inclusion: fileMatch
-fileMatchPattern:
-  - "src/**/*.tsx"
-  - "src/**/*.ts"
-  - "src/**/*.css"
+inclusion: alwaysMatch
 ---
 
 # Synegrow Instant — Design Steering
 
-## Direction
-Bold, modern, premium, technology-driven: the product should read as a serious, well-funded logistics SaaS. Deep indigo-night surfaces, generous spacing, precise typography, and one high-voltage speed accent used with restraint.
+## Visual direction
+Bold, modern, premium, and technology-driven. Dark navy story sections, white work areas, one electric accent per purpose. The product should feel like a serious, well-funded logistics SaaS.
 
-## Tokens (defined once in `src/config/brand.ts`, consumed as CSS variables in `src/app/globals.css`)
-- Dark background `#0B0B23`; primary (placeholder) `#4F46E5`; speed accent `#C6F432`; success `#16A34A`; warning `#F59E0B`; danger `#DC2626`.
-- The lime speed accent is used primarily on dark backgrounds — for emphasis, highlights and motion trails, never as a large fill on light surfaces.
+## Design tokens (from PRD)
+| Token | Value |
+|-------|-------|
+| Ink (dark background) | `#0B0B23` |
+| Primary | `#4F46E5` (indigo — placeholder) |
+| Speed accent | `#C6F432` (lime — use on dark backgrounds only) |
+| Success | `#16A34A` |
+| Warning | `#F59E0B` |
+| Danger | `#DC2626` |
 
 ## Typography
-- Headings: Sora (`font-heading` / `--font-sora`). Body: Inter (`font-sans` / `--font-inter`). Both loaded via `next/font` with `display: swap`.
-- Analytics and financial figures always use tabular numerals (`tabular-nums` utility or `[data-numeric]`).
+- **Headings:** Sora (`--font-sora`, utility: `font-heading`)
+- **Body:** Inter (`--font-inter`, utility: `font-sans`)
+- **Tabular numbers:** Use `tabular-nums` for analytics, financial data, and tables.
 
-## Shape and spacing
-- 4px spacing grid; card radius `16px` (`rounded-card`); control radius `10px` (`rounded-control`, the shadcn `--radius` base).
-- Premium hierarchy: clear section rhythm, consistent alignment, restrained borders (`--border`), layered dark surfaces (`--background` / `--card`) rather than heavy shadows.
+## Spacing and shape
+- 4px spacing grid
+- Card radius: 16px (`--radius-2xl` / `rounded-2xl`)
+- Control radius: 10px (`--radius` / `rounded-lg`)
+- Consistent padding and margin using Tailwind spacing scale
 
 ## Themes
-- Light and dark are both first-class, driven by the `.dark` class on `<html>`; all colors must come from the token variables — no raw hex values in components.
+- Light and dark, class-driven (`.dark` on `<html>`)
+- Both themes are first-class; design for dark first on marketing pages, light first in the app workspace.
+- CSS variables defined in `src/app/globals.css`
 
-## Responsive rules
-- Support 360px mobile through 1920px desktop with no horizontal overflow at any width.
-- Mobile layouts must not depend on pinned or scroll-driven animations; they degrade to static, readable sections.
+## Responsive breakpoints
+- 360px minimum (mobile)
+- 768px tablet
+- 1024px laptop
+- 1920px max desktop
+- No horizontal overflow at any breakpoint
 
-## Visual principles
-- Do not hardcode brand decisions in components — read them from `src/config/brand.ts`.
-- Status semantics map to tokens: success/warning/danger; delivery speed semantics map to the speed accent.
-- Keep sample/simulated data visually distinguishable from real-data styling conventions (mock badges where user-facing).
+## Accessibility
+- WCAG 2.2 AA compliance
+- Keyboard navigation with visible focus rings
+- Reduced motion support via `prefers-reduced-motion`
+- Semantic HTML and ARIA where needed

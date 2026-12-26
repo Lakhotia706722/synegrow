@@ -4,30 +4,44 @@ inclusion: alwaysMatch
 
 # Synegrow Instant — Development Steering
 
-## Phase plan (strictly sequential; stop at the end of the current phase)
-- **Phase 0 — Foundation**: Next.js + TS strict + Tailwind + shadcn/ui, dependencies, folder architecture, brand config, steering files, global theme CSS, minimal verification page.
-- **Phase 1 — Public marketing site**: hero, services (instant/same-day/next-day/on-demand courier), animated sections, Reveal/CountUp/Marquee/TiltCard/MagneticButton, ScrollStory, CTA and footer.
-- **Phase 2 — Typed mock API layer**: domain types, Zod schemas, MSW handlers, deterministic seed, IndexedDB persistence, BroadcastChannel sync, TanStack Query wiring.
-- **Phase 3 — Auth + onboarding**: (auth) routes, merchant onboarding wizard (RHF + Zod), shell/navigation for the merchant app.
-- **Phase 4 — Orders core**: order creation flow, service selection, orders table (TanStack Table), filters, detail drawer.
-- **Phase 5 — Riders + assignment**: rider list, assignment flow, rider app surfaces, notifications.
-- **Phase 6 — Live tracking + maps**: MapLibre map components, RoutePath/LiveMap animations, `/track/[trackingCode]` customer page.
-- **Phase 7 — Analytics + billing**: ECharts dashboards (lazy), ChartCard, tabular-numeral financials, billing views.
-- **Phase 8 — Admin, integrations, inventory, polish**: admin surfaces, integrations and inventory modules, performance pass, e2e coverage.
-
-## Quality bar for every phase
-- `npm run build` and `tsc --noEmit` clean; ESLint clean for changed files.
-- Components render correctly at 360px and 1920px with no horizontal overflow.
-- No new dependency without justification; keep the dependency set aligned with the PRD stack.
+## Build phases
+| Phase | Deliverable | Done when |
+|-------|-------------|-----------|
+| 0 | Project setup and steering files | App runs; rules and stack are recorded |
+| 1 | Design system and motion components | A showcase page displays them all |
+| 2 | Data types, mock API, seed data, simulator | Tests pass for rates, serviceability and status changes |
+| 3 | Public website with 13 sections | Scroll story works on desktop and phone |
+| 4 | Auth, onboarding, app shell | Role switcher and navigation work |
+| 5 | Orders, rates, booking, labels, exceptions | M-01 to M-10 work end to end |
+| 6 | Analytics dashboard | All charts filter and drill down |
+| 7 | Tracking, rider and admin views | Status syncs across tabs |
+| 8 | P1 and P2 features, polish, testing | Acceptance test and quality targets pass |
 
 ## Testing standards
-- Unit/component: Vitest + React Testing Library; co-locate tests or keep shared setup in `src/tests/`. Cover pure logic (seed generators, validation schemas, query-key factories, route helpers) and interactive components.
-- E2E: Playwright; phase-appropriate journeys (later phases: create order → assign → track → delivered).
-- Tests run against the MSW mock layer; no network dependency.
+- **Unit tests:** Vitest + Testing Library for components and business logic.
+- **E2E tests:** Playwright for critical user journeys.
+- **Type checking:** `tsc --noEmit` must pass with zero errors.
+- **Linting:** ESLint must pass.
 
 ## Code quality rules
-- TypeScript strict everywhere; prefer discriminated unions for order/service/rider states over stringly-typed fields.
-- Single source of truth per concept: types in `src/lib/types/`, schemas in `src/lib/validations/`, query keys in `src/lib/api/`, tokens in `src/config/brand.ts`.
-- Feature modules stay independent; shared code is promoted to `src/components/shared/` or `src/hooks/` deliberately, not preemptively.
-- Keep simulated data clearly separated from real-data code paths; label mock data in UI where user-facing.
-- Every interactive element ships with a working behavior in the phase that introduces it.
+1. Never build everything in one go — follow the phase plan.
+2. No real backend dependencies in Release 1.
+3. No hardcoded business logic in UI components.
+4. Strict TypeScript — no `any`, no `@ts-ignore` without explanation.
+5. No placeholder buttons that do nothing — every interactive element needs a working action or is not rendered.
+6. Use reusable components; do not duplicate code.
+7. Do not compromise performance for animation.
+8. Sample data must be clearly distinguishable from real data.
+9. Do not install unnecessary libraries.
+
+## Quality targets
+| Area | Target |
+|------|--------|
+| Lighthouse (mobile, public pages) | Performance 85+, Accessibility 95+, SEO 95+ |
+| LCP | Under 2.5s |
+| CLS | Under 0.1 |
+| Smoothness | No visible stutter on mid-range Android |
+| Screen sizes | 360px to 1920px, no horizontal overflow |
+| Accessibility | WCAG 2.2 AA, keyboard navigation, visible focus, reduced motion |
+| Browsers | Current Chrome, Edge, Safari, Firefox |
+| Code | No TypeScript or lint errors; tests pass |
