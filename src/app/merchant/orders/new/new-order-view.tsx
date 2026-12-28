@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth";
 import { useBookingStore, type BookingCustomer, type BookingData } from "@/stores/booking";
@@ -16,7 +16,15 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, ArrowRight, Plus, Trash2, Check, Loader2, Package, MapPin, Truck, CreditCard, ClipboardCheck } from "lucide-react";
+import {
+  ArrowLeft, ArrowRight, Plus, Trash2, Check, Loader2, Package, MapPin, Truck, CreditCard, ClipboardCheck,
+  User, Navigation, ShieldCheck, IndianRupee, Wallet, Banknote, PartyPopper, Zap, Clock, CalendarDays, Bike,
+  type LucideIcon,
+} from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { useReducedMotion } from "@/lib/animations";
+import { AnimatedCheck, RoutePath, TIER_TONES } from "@/components/visuals";
+import { cn } from "@/lib/utils";
 
 const STEPS = [
   "Customer", "Pickup", "Delivery", "Package",
@@ -25,19 +33,36 @@ const STEPS = [
 
 type StepName = (typeof STEPS)[number];
 
-function getStepIcon(step: StepName) {
-  switch (step) {
-    case "Customer": return "👤";
-    case "Pickup": case "Delivery": return "📍";
-    case "Package": return "📦";
-    case "Serviceability": return "✓";
-    case "Service": return "🚚";
-    case "Pricing": return "💰";
-    case "Payment": return "💳";
-    case "Review": return "📋";
-    case "Confirmation": return "🎉";
-    default: return "•";
-  }
+const STEP_ICONS: Record<StepName, LucideIcon> = {
+  Customer: User,
+  Pickup: MapPin,
+  Delivery: Navigation,
+  Package: Package,
+  Serviceability: ShieldCheck,
+  Service: Truck,
+  Pricing: IndianRupee,
+  Payment: CreditCard,
+  Review: ClipboardCheck,
+  Confirmation: PartyPopper,
+};
+
+const SERVICE_ICONS: Record<ServiceType, LucideIcon> = {
+  instant: Zap,
+  sameDay: Clock,
+  nextDay: CalendarDays,
+  onDemand: Bike,
+};
+
+/** Decorative heading for a step: tinted icon tile and the step title. */
+function StepHeading({ icon: Icon, title, tone = "text-primary bg-surface-indigo" }: { icon: LucideIcon; title: string; tone?: string }) {
+  return (
+    <h3 className="flex items-center gap-3 text-lg font-heading font-medium">
+      <span aria-hidden="true" className={cn("flex size-9 items-center justify-center rounded-xl border border-current/15", tone)}>
+        <Icon className="size-4.5" />
+      </span>
+      {title}
+    </h3>
+  );
 }
 
 function formatPaise(paise: number): string {
@@ -45,6 +70,8 @@ function formatPaise(paise: number): string {
 }
 
 export default function NewOrderPage() {
+  const reducedMotion = useReducedMotion();
+  const stepperRef = useRef<HTMLElement>(null);
   const router = useRouter();
   const { toast } = useToast();
   const user = useAuthStore((s) => s.user);
@@ -259,6 +286,15 @@ export default function NewOrderPage() {
   }
 
   const isLastContentStep = step === 8;
+  const reduced = reducedMotion;
+
+  // Keep the current step visible in the horizontally scrolling stepper (mobile).
+  useEffect(() => {
+    const nav = stepperRef.current;
+    const item = nav?.querySelectorAll("li")[step];
+    if (!nav || !item) return;
+    nav.scrollTo({ left: item.offsetLeft - nav.clientWidth / 2 + item.clientWidth / 2, behavior: reduced ? "auto" : "smooth" });
+  }, [step, reduced]);
   const isConfirmation = step === 9;
 
   return (
@@ -270,31 +306,74 @@ export default function NewOrderPage() {
 
       {/* Step indicator */}
       {!isConfirmation && (
-        <div className="flex gap-1 overflow-x-auto pb-2">
-          {STEPS.map((s, i) => (
-            <button
-              key={s}
-              onClick={() => goToStep(i)}
-              disabled={i >= step}
-              className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-                i === step
-                  ? "bg-primary text-primary-foreground"
-                  : i < step
-                    ? "bg-primary/10 text-primary cursor-pointer hover:bg-primary/20"
-                    : "bg-muted text-muted-foreground"
-              }`}
-              aria-current={i === step ? "step" : undefined}
-            >
-              <span>{getStepIcon(s)}</span>
-              <span className="hidden sm:inline">{s}</span>
-            </button>
-          ))}
-        </div>
+        <nav ref={stepperRef} aria-label="Booking steps" className="relative -mx-1 overflow-x-auto px-1 pb-2">
+          <ol className="flex min-w-max items-start">
+            {STEPS.map((s, i) => {
+              const Icon = STEP_ICONS[s];
+              const done = i < step;
+              const current = i === step;
+              return (
+                <li key={s} className="relative flex w-16 flex-col items-center sm:w-20">
+                  {i > 0 && (
+                    <span aria-hidden="true" className="absolute top-4 right-1/2 h-0.5 w-full -translate-y-1/2 overflow-hidden rounded-full bg-border">
+                      <span
+                        className="block h-full origin-left bg-brand-gradient transition-transform duration-500 ease-out motion-reduce:transition-none"
+                        style={{ transform: `scaleX(${i <= step ? 1 : 0})` }}
+                      />
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => goToStep(i)}
+                    disabled={i >= step}
+                    aria-current={current ? "step" : undefined}
+                    className={cn(
+                      "relative z-10 flex size-8 items-center justify-center rounded-full border-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+                      current && "border-transparent bg-brand-gradient text-primary-foreground shadow-[0_0_18px_var(--glow-primary)]",
+                      done && "cursor-pointer border-success bg-success text-success-foreground hover:brightness-110",
+                      !current && !done && "border-border bg-card text-muted-foreground",
+                    )}
+                  >
+                    {current && <span aria-hidden="true" className="absolute inset-0 rounded-full bg-primary/40 animate-pulse-ring" />}
+                    {done ? <Check className="size-4" aria-hidden="true" /> : <Icon className="size-3.5" aria-hidden="true" />}
+                    <span className="sr-only">{s}</span>
+                  </button>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-1.5 text-[10px] font-medium whitespace-nowrap",
+                      current ? "text-primary" : done ? "text-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {s}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
       )}
 
-      <Card>
-        <CardContent className="p-6">
-          {renderStep()}
+      <Card className="relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-muted">
+          <div
+            className="h-full origin-left bg-brand-gradient transition-transform duration-500 ease-out motion-reduce:transition-none"
+            style={{ transform: `scaleX(${Math.min(1, (step + 1) / 9)})` }}
+          />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-[radial-gradient(circle,var(--glow-primary),transparent_70%)] opacity-60" />
+        <CardContent className="relative p-6">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={step}
+              initial={reduced ? false : { opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduced ? { opacity: 1 } : { opacity: 0, x: -12 }}
+              transition={{ duration: reduced ? 0 : 0.2, ease: "easeOut" }}
+            >
+              {renderStep()}
+            </motion.div>
+          </AnimatePresence>
         </CardContent>
       </Card>
 
@@ -334,7 +413,7 @@ function toCustomerInput(c: BookingCustomer): CustomerInput {
 function CustomerStep({ customer, onChange, errors }: { customer: BookingCustomer; onChange: (c: BookingCustomer) => void; errors: Record<string, string> }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-heading font-medium">Customer Details</h3>
+      <StepHeading icon={User} title="Customer Details" />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="cust-name">Recipient Name *</Label>
@@ -377,10 +456,18 @@ function AddressStep({ label, address, onChange, errors }: { label: string; addr
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-heading font-medium flex items-center gap-2">
-        <MapPin className="size-5" />
-        {label} Address
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <StepHeading
+          icon={label === "Pickup" ? MapPin : Navigation}
+          title={`${label} Address`}
+          tone={label === "Pickup" ? "text-primary bg-surface-indigo" : "text-success bg-surface-success"}
+        />
+        <div aria-hidden="true" className="relative hidden h-14 w-56 overflow-hidden rounded-xl border border-border/60 bg-grid bg-background/40 sm:block">
+          <RoutePath variant="arc" highlight={label === "Pickup" ? "start" : "end"} rider={false} className="absolute inset-0 h-full w-full" />
+          <span className="absolute bottom-1 left-2 text-[9px] font-medium text-primary">Pickup</span>
+          <span className="absolute right-2 bottom-1 text-[9px] font-medium text-success">Drop-off</span>
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label htmlFor={`${label}-line1`}>Address Line 1 *</Label>
@@ -395,7 +482,11 @@ function AddressStep({ label, address, onChange, errors }: { label: string; addr
           <Label htmlFor={`${label}-pin`}>PIN Code *</Label>
           <Input id={`${label}-pin`} value={address.pinCode ?? ""} onChange={(e) => handlePinChange(e.target.value)} placeholder="400001" maxLength={6} aria-invalid={!!errors.pinCode} />
           {errors.pinCode && <p className="text-xs text-danger mt-1">{errors.pinCode}</p>}
-          {pinEntry && <p className="text-xs text-success mt-1">✓ {pinEntry.city}, {pinEntry.state}</p>}
+          {pinEntry && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-surface-success px-2 py-0.5 text-xs text-success">
+              <Check className="size-3" aria-hidden="true" /> {pinEntry.city}, {pinEntry.state}
+            </p>
+          )}
         </div>
         <div>
           <Label htmlFor={`${label}-city`}>City *</Label>
@@ -438,13 +529,10 @@ function PackageStep({
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-heading font-medium flex items-center gap-2">
-        <Package className="size-5" />
-        Package Details
-      </h3>
+      <StepHeading icon={Package} title="Package Details" tone="text-violet bg-surface-violet" />
 
       {items.map((item, i) => (
-        <div key={i} className="grid gap-3 sm:grid-cols-5 items-end border rounded-lg p-3">
+        <div key={i} className="grid gap-3 sm:grid-cols-5 items-end rounded-xl border border-border bg-gradient-to-r from-surface-violet to-transparent p-3">
           <div className="sm:col-span-2">
             <Label>Item Name *</Label>
             <Input value={item.name} onChange={(e) => updateItem(i, "name", e.target.value)} placeholder="Product name" aria-invalid={!!errors[`item_${i}_name`]} />
@@ -515,10 +603,7 @@ function PackageStep({
 function ServiceabilityStep({ available, done, loading, onCheck, errors }: { available: ServiceType[]; done: boolean; loading: boolean; onCheck: () => void; errors: Record<string, string> }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-heading font-medium flex items-center gap-2">
-        <ClipboardCheck className="size-5" />
-        Serviceability Check
-      </h3>
+      <StepHeading icon={ShieldCheck} title="Serviceability Check" tone="text-electric bg-surface-electric" />
       <p className="text-sm text-muted-foreground">Check which delivery services are available for this route.</p>
       <Button onClick={onCheck} disabled={loading}>
         {loading && <Loader2 className="mr-1.5 size-4 animate-spin" />}
@@ -534,9 +619,12 @@ function ServiceabilityStep({ available, done, loading, onCheck, errors }: { ava
                 const isAvail = available.includes(st);
                 const config = SERVICE_CONFIGS[st];
                 return (
-                  <div key={st} className={`rounded-lg border p-3 ${isAvail ? "border-success/30 bg-success/5" : "border-muted opacity-50"}`}>
+                  <div key={st} className={cn("rounded-xl border p-3 transition-colors", isAvail ? cn(TIER_TONES[st].border, TIER_TONES[st].surface) : "border-muted opacity-50")}>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">{config.label}</span>
+                      <span className="flex items-center gap-2 text-sm font-medium">
+                        <span aria-hidden="true" className={cn("size-2 rounded-full", isAvail ? TIER_TONES[st].solid : "bg-muted-foreground")} />
+                        {config.label}
+                      </span>
                       <Badge variant={isAvail ? "success" : "outline"} className="text-[10px]">
                         {isAvail ? "Available" : "Unavailable"}
                       </Badge>
@@ -557,30 +645,43 @@ function ServiceabilityStep({ available, done, loading, onCheck, errors }: { ava
 function ServiceSelectionStep({ available, selected, onSelect, errors }: { available: ServiceType[]; selected?: ServiceType; onSelect: (st: ServiceType) => void; errors: Record<string, string> }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-heading font-medium flex items-center gap-2">
-        <Truck className="size-5" />
-        Select Delivery Service
-      </h3>
+      <StepHeading icon={Truck} title="Select Delivery Service" />
       <div className="grid gap-3 sm:grid-cols-2">
         {available.map((st) => {
           const config = SERVICE_CONFIGS[st];
           const isSelected = selected === st;
+          const tone = TIER_TONES[st];
+          const Icon = SERVICE_ICONS[st];
           return (
             <button
               key={st}
               onClick={() => onSelect(st)}
-              className={`text-left rounded-xl border-2 p-4 transition-colors ${
-                isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
-              }`}
+              aria-pressed={isSelected}
+              className={cn(
+                "group relative overflow-hidden text-left rounded-xl border-2 p-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                isSelected
+                  ? cn("border-transparent ring-2", tone.ring, "shadow-[0_16px_36px_-20px_var(--glow-primary)]")
+                  : cn("border-border", "hover:border-primary/30"),
+              )}
             >
-              <div className="flex items-center justify-between">
-                <span className="font-medium">{config.label}</span>
-                {isSelected && <Check className="size-5 text-primary" />}
+              <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 transition-opacity duration-200", tone.surface, isSelected ? "opacity-100" : "opacity-40 group-hover:opacity-70")} />
+              <div className="relative flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className={cn("flex size-8 items-center justify-center rounded-lg border border-current/20 bg-background/60", tone.text)}>
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="font-medium">{config.label}</span>
+                </span>
+                {isSelected && (
+                  <span className={cn("flex size-6 items-center justify-center rounded-full border border-current/30 bg-background", tone.text)}>
+                    <Check className="size-3.5" />
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="relative text-xs text-muted-foreground mt-2">
                 ~{config.estimatedMinutes < 60 ? `${config.estimatedMinutes} min` : `${Math.round(config.estimatedMinutes / 60)} hours`}
               </p>
-              <p className="text-sm font-medium mt-2">From {formatPaise(config.basePricePaise)}</p>
+              <p className="relative text-sm font-medium mt-2">From <span className={cn("font-heading font-semibold", tone.text)}>{formatPaise(config.basePricePaise)}</span></p>
             </button>
           );
         })}
@@ -598,14 +699,11 @@ function PricingStep({ pricing, loading, onCalculate }: { pricing?: PriceBreakdo
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-heading font-medium flex items-center gap-2">
-        <CreditCard className="size-5" />
-        Price Calculation
-      </h3>
+      <StepHeading icon={IndianRupee} title="Price Calculation" tone="text-success bg-surface-success" />
       {loading ? (
         <p className="text-sm text-muted-foreground">Calculating...</p>
       ) : pricing ? (
-        <div className="max-w-sm space-y-2 text-sm">
+        <div className="max-w-sm space-y-2 rounded-xl border border-border bg-gradient-to-br from-surface-indigo via-card to-surface-violet p-4 text-sm">
           <div className="flex justify-between"><span className="text-muted-foreground">Base</span><span className="tabular-nums">{formatPaise(pricing.basePaise)}</span></div>
           <div className="flex justify-between"><span className="text-muted-foreground">Distance</span><span className="tabular-nums">{formatPaise(pricing.distancePaise)}</span></div>
           {pricing.weightSurchargePaise > 0 && (
@@ -619,7 +717,7 @@ function PricingStep({ pricing, loading, onCalculate }: { pricing?: PriceBreakdo
           )}
           <div className="flex justify-between"><span className="text-muted-foreground">GST (18%)</span><span className="tabular-nums">{formatPaise(pricing.taxPaise)}</span></div>
           <Separator />
-          <div className="flex justify-between font-medium text-base"><span>Total</span><span className="tabular-nums">{formatPaise(pricing.totalPaise)}</span></div>
+          <div className="-mx-4 -mb-4 flex justify-between rounded-b-xl bg-brand-gradient px-4 py-3 font-medium text-base text-primary-foreground"><span>Total</span><span className="font-heading tabular-nums">{formatPaise(pricing.totalPaise)}</span></div>
         </div>
       ) : (
         <Button onClick={onCalculate} disabled={loading}>Calculate Price</Button>
@@ -631,20 +729,31 @@ function PricingStep({ pricing, loading, onCalculate }: { pricing?: PriceBreakdo
 function PaymentStep({ isCod, codAmountPaise, onChange, errors }: { isCod: boolean; codAmountPaise?: number; onChange: (d: Partial<{ isCod: boolean; codAmountPaise: number }>) => void; errors: Record<string, string> }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-heading font-medium">Payment Configuration</h3>
-      <div className="flex gap-3">
-        <button
-          onClick={() => onChange({ isCod: false, codAmountPaise: 0 })}
-          className={`rounded-xl border-2 px-6 py-3 font-medium transition-colors ${!isCod ? "border-primary bg-primary/5" : "border-border"}`}
-        >
-          Prepaid
-        </button>
-        <button
-          onClick={() => onChange({ isCod: true })}
-          className={`rounded-xl border-2 px-6 py-3 font-medium transition-colors ${isCod ? "border-primary bg-primary/5" : "border-border"}`}
-        >
-          Cash on Delivery
-        </button>
+      <StepHeading icon={CreditCard} title="Payment Configuration" tone="text-violet bg-surface-violet" />
+      <div className="grid gap-3 sm:flex">
+        {([
+          { cod: false, label: "Prepaid", icon: Wallet, tone: "text-primary bg-surface-indigo", onClick: () => onChange({ isCod: false, codAmountPaise: 0 }) },
+          { cod: true, label: "Cash on Delivery", icon: Banknote, tone: "text-success bg-surface-success", onClick: () => onChange({ isCod: true }) },
+        ] as const).map((opt) => {
+          const active = isCod === opt.cod;
+          return (
+            <button
+              key={opt.label}
+              onClick={opt.onClick}
+              aria-pressed={active}
+              className={cn(
+                "flex items-center gap-3 rounded-xl border-2 px-5 py-3 font-medium transition-[border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "border-primary bg-surface-indigo shadow-[0_12px_30px_-18px_var(--glow-primary)]" : "border-border hover:border-primary/30",
+              )}
+            >
+              <span aria-hidden="true" className={cn("flex size-8 items-center justify-center rounded-lg", opt.tone)}>
+                <opt.icon className="size-4" />
+              </span>
+              {opt.label}
+              {active && <Check className="ml-auto size-4 text-primary sm:ml-2" aria-hidden="true" />}
+            </button>
+          );
+        })}
       </div>
       {isCod && (
         <div className="max-w-xs">
@@ -667,8 +776,8 @@ function PaymentStep({ isCod, codAmountPaise, onChange, errors }: { isCod: boole
 
 function ReviewStep({ data, onEdit }: { data: BookingData; onEdit: (step: number) => void }) {
   return (
-    <div className="space-y-6">
-      <h3 className="text-lg font-heading font-medium">Review Your Order</h3>
+    <div className="space-y-3">
+      <StepHeading icon={ClipboardCheck} title="Review Your Order" />
 
       <ReviewSection title="Customer" onEdit={() => onEdit(0)}>
         <p>{data.customer.name} · {data.customer.phone}</p>
@@ -701,19 +810,24 @@ function ReviewStep({ data, onEdit }: { data: BookingData; onEdit: (step: number
       </ReviewSection>
 
       {data.pricing && (
-        <ReviewSection title="Total">
-          <p className="text-lg font-bold tabular-nums">{formatPaise(data.pricing.totalPaise)}</p>
+        <ReviewSection title="Total" highlight>
+          <p className="font-heading text-lg font-bold tabular-nums">{formatPaise(data.pricing.totalPaise)}</p>
         </ReviewSection>
       )}
     </div>
   );
 }
 
-function ReviewSection({ title, children, onEdit }: { title: string; children: React.ReactNode; onEdit?: () => void }) {
+function ReviewSection({ title, children, onEdit, highlight = false }: { title: string; children: React.ReactNode; onEdit?: () => void; highlight?: boolean }) {
   return (
-    <div className="border-b pb-3">
+    <div
+      className={cn(
+        "rounded-xl border p-3 transition-colors",
+        highlight ? "border-transparent bg-brand-gradient text-primary-foreground" : "border-border bg-gradient-to-r from-surface-indigo to-transparent hover:border-primary/25",
+      )}
+    >
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-medium text-muted-foreground uppercase">{title}</span>
+        <span className={cn("text-xs font-medium uppercase", highlight ? "text-primary-foreground/80" : "text-muted-foreground")}>{title}</span>
         {onEdit && (
           <Button variant="ghost" size="sm" className="text-xs h-6" onClick={onEdit}>
             Edit
@@ -729,16 +843,15 @@ function ConfirmationStep({ orderId, awb, onCreateAnother }: { orderId: string |
   const router = useRouter();
 
   return (
-    <div className="text-center py-8 space-y-6">
-      <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-success/10">
-        <Check className="size-8 text-success" />
-      </div>
+    <div className="relative text-center py-8 space-y-6">
+      <RoutePath variant="wave" highlight="end" rider={false} className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-24 w-full max-w-md opacity-30" />
+      <AnimatedCheck className="relative mx-auto size-20" />
       <div>
         <h3 className="text-xl font-heading font-bold">Order Created!</h3>
         <p className="text-sm text-muted-foreground mt-1">Your delivery has been booked successfully.</p>
       </div>
       {orderId && awb && (
-        <div className="inline-flex flex-col gap-1 rounded-lg border p-4 text-sm">
+        <div className="relative inline-flex flex-col gap-1 rounded-xl border border-primary/25 bg-gradient-to-br from-surface-indigo via-card to-surface-lime px-6 py-4 text-sm shadow-[0_18px_40px_-24px_var(--glow-primary)]">
           <span className="text-muted-foreground">Order: <span className="font-medium text-foreground">{orderId}</span></span>
           <span className="text-muted-foreground">AWB: <span className="font-mono font-medium text-foreground">{awb}</span></span>
         </div>

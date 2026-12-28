@@ -5,6 +5,21 @@ import { CountUp } from "@/components/motion/count-up";
 import { Skeleton } from "@/components/motion/skeleton";
 import { cn } from "@/lib/utils";
 
+/** Tints cycle by label so each metric keeps its colour across pages. */
+const KPI_TINTS = [
+  { text: "text-primary", surface: "bg-surface-indigo", bar: "from-primary to-violet" },
+  { text: "text-violet", surface: "bg-surface-violet", bar: "from-violet to-electric" },
+  { text: "text-success", surface: "bg-surface-success", bar: "from-success to-accent" },
+  { text: "text-electric", surface: "bg-surface-electric", bar: "from-electric to-primary" },
+  { text: "text-warning-ink", surface: "bg-surface-warning", bar: "from-warning to-danger" },
+] as const;
+
+function tintFor(label: string) {
+  let h = 0;
+  for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) >>> 0;
+  return KPI_TINTS[h % KPI_TINTS.length]!;
+}
+
 interface KpiCardProps {
   label: string;
   value: number | null;
@@ -77,12 +92,17 @@ export function KpiCard({
   lowerIsBetter = false,
   loading,
 }: KpiCardProps) {
+  const tint = tintFor(label);
   return (
-    <Card size="sm" className="gap-2">
-      <CardContent className="flex flex-col gap-1.5">
+    <Card size="sm" className="group relative gap-2 overflow-hidden hover-lift">
+      <div aria-hidden="true" className={cn("pointer-events-none absolute -top-10 -right-10 size-28 rounded-full opacity-80", tint.surface)} />
+      <div aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r", tint.bar)} />
+      <CardContent className="relative flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg border border-current/15 bg-background/60", tint.text)}>
+            <Icon className="size-3.5" aria-hidden />
+          </span>
         </div>
         {loading || value === null ? (
           <Skeleton className="h-7 w-24" />

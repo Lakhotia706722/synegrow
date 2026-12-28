@@ -16,10 +16,10 @@ const STATE_LABEL: Record<TimelineEntryState, string> = {
 };
 
 const DOT: Record<TimelineEntryState, string> = {
-  completed: "border-success bg-success text-white",
-  current: "border-primary bg-primary text-primary-foreground ring-4 ring-primary/20",
+  completed: "border-success bg-success text-success-foreground shadow-[0_0_0_3px_var(--surface-success)]",
+  current: "border-primary bg-brand-gradient text-primary-foreground ring-4 ring-primary/20 shadow-[0_0_14px_var(--glow-primary)]",
   upcoming: "border-border bg-background text-muted-foreground",
-  failed: "border-danger bg-danger text-white",
+  failed: "border-danger bg-danger text-white shadow-[0_0_0_3px_var(--surface-danger)]",
 };
 
 function formatTime(iso: string): string {
@@ -65,16 +65,31 @@ export function OrderTimeline({ entries, label = "Shipment timeline", className 
                 aria-hidden="true"
                 className={cn(
                   "absolute left-[11px] top-6 h-[calc(100%-1.5rem)] w-0.5",
-                  upcoming || entries[i + 1]?.state === "upcoming" ? "bg-border" : "bg-success/40",
+                  upcoming || entries[i + 1]?.state === "upcoming"
+                    ? "bg-border"
+                    : entries[i + 1]?.state === "current"
+                      ? "bg-gradient-to-b from-success/60 to-primary/70"
+                      : entries[i + 1]?.state === "failed"
+                        ? "bg-gradient-to-b from-success/60 to-danger/60"
+                        : "bg-success/50",
                 )}
               />
             )}
             <span
               className={cn("relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border-2", DOT[entry.state])}
             >
+              {entry.state === "current" && (
+                <span aria-hidden="true" className="absolute inset-0 rounded-full bg-primary/40 animate-pulse-ring" />
+              )}
               <StateIcon state={entry.state} />
             </span>
-            <div className="min-w-0 flex-1 pt-0.5">
+            <div
+              className={cn(
+                "min-w-0 flex-1 pt-0.5",
+                entry.state === "current" && "-mt-1 rounded-lg border border-primary/20 bg-surface-indigo px-2.5 py-1.5",
+                entry.state === "failed" && "-mt-1 rounded-lg border border-danger/20 bg-surface-danger px-2.5 py-1.5",
+              )}
+            >
               <p className={cn("text-sm font-medium leading-tight", upcoming && "text-muted-foreground font-normal")}>
                 {entry.title}
                 <span className="sr-only">, {STATE_LABEL[entry.state]}</span>

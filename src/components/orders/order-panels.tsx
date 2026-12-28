@@ -48,14 +48,15 @@ export function SlaBadge({ state }: { state: SlaState }) {
 export function DeliveryPromiseCard({ order, insights }: { order: Order; insights: OrderInsights }) {
   const { eta, sla } = insights;
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
+    <Card className="relative overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-surface-warning to-transparent" />
+      <CardHeader className="relative flex-row items-center justify-between gap-2 space-y-0">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <Clock3 className="size-4" aria-hidden /> Delivery promise
+          <Clock3 className="size-4 text-warning-ink" aria-hidden /> Delivery promise
         </CardTitle>
         <SlaBadge state={sla.state} />
       </CardHeader>
-      <CardContent className="space-y-2 text-sm">
+      <CardContent className="relative space-y-2 text-sm">
         <Row label="Promised by" value={formatDateTime(sla.deadline ?? order.promisedBy)} />
         {eta.kind === "estimate" && eta.arrivalAt && (
           <Row
@@ -69,7 +70,7 @@ export function DeliveryPromiseCard({ order, insights }: { order: Order; insight
           <p className="text-xs text-danger">{formatMinutes(sla.minutesLate)} past the promise.</p>
         )}
         {sla.state === "at_risk" && sla.minutesToDeadline !== undefined && (
-          <p className="text-xs text-warning">{formatMinutes(sla.minutesToDeadline)} left before the promise.</p>
+          <p className="text-xs text-warning-ink">{formatMinutes(sla.minutesToDeadline)} left before the promise.</p>
         )}
         {eta.kind === "estimate" && (
           <p className="text-[11px] text-muted-foreground">Estimates come from simulated movement, not live traffic.</p>
@@ -104,13 +105,14 @@ export function AssignmentCard({ order, insights, now }: { order: Order; insight
   else status = "No rider on this order.";
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="relative overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-surface-indigo to-transparent" />
+      <CardHeader className="relative">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <Bike className="size-4" aria-hidden /> Rider
+          <Bike className="size-4 text-primary" aria-hidden /> Rider
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2 text-sm">
+      <CardContent className="relative space-y-2 text-sm">
         <p className="text-muted-foreground" aria-live="polite">{status}</p>
         {rider && (
           <div className="space-y-1">
@@ -140,14 +142,15 @@ export function AssignmentCard({ order, insights, now }: { order: Order; insight
 export function PickupCodeCard({ order }: { order: Order }) {
   if (!order.pickupOtp || (order.status !== "confirmed" && order.status !== "assigned")) return null;
   return (
-    <Card>
-      <CardHeader>
+    <Card className="relative overflow-hidden border-gradient-accent shadow-[0_18px_40px_-24px_var(--glow-accent)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-surface-lime via-transparent to-surface-indigo" />
+      <CardHeader className="relative">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <KeyRound className="size-4" aria-hidden /> Pickup code
+          <KeyRound className="size-4 text-lime-ink" aria-hidden /> Pickup code
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-1">
-        <p className="font-mono text-2xl font-semibold tracking-[0.3em] tabular-nums">{order.pickupOtp}</p>
+      <CardContent className="relative space-y-1">
+        <p className="inline-block rounded-lg border border-dashed border-accent/50 bg-background/60 px-3 py-1 font-mono text-2xl font-semibold tracking-[0.3em] tabular-nums">{order.pickupOtp}</p>
         <p className="text-xs text-muted-foreground">Give this to the rider when they collect the package.</p>
       </CardContent>
     </Card>
@@ -157,14 +160,15 @@ export function PickupCodeCard({ order }: { order: Order }) {
 export function AttemptsCard({ insights }: { insights: OrderInsights }) {
   if (insights.attempts.length === 0) return null;
   return (
-    <Card>
-      <CardHeader>
+    <Card className="relative overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-surface-danger to-transparent" />
+      <CardHeader className="relative">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <TriangleAlert className="size-4" aria-hidden />
+          <TriangleAlert className="size-4 text-danger" aria-hidden />
           Delivery attempts ({insights.attempts.length} of {insights.maxAttempts})
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="relative">
         <ol className="space-y-2 text-sm">
           {insights.attempts.map((a) => (
             <li key={a.attempt}>

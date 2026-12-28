@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { type TimeSeriesPoint } from "@/lib/types";
 import { ChartContainer } from "./chart-container";
-import { axisBase, paletteColor, tooltipBase, type ChartColorToken, type ChartTheme } from "./chart-theme";
+import { areaGradient, axisBase, paletteColor, tooltipBase, type ChartColorToken, type ChartTheme } from "./chart-theme";
 
 export interface LineSeries {
   name: string;
@@ -103,7 +103,7 @@ export function LineChart({
           symbolSize: 5,
           lineStyle: { width: 2, color },
           itemStyle: { color },
-          areaStyle: s.area ? { color, opacity: 0.12 } : undefined,
+          areaStyle: s.area ? { color: areaGradient(color) } : undefined,
           data: timestamps.map((t) => byTs.get(t) ?? 0),
         };
       }),

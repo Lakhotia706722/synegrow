@@ -135,7 +135,7 @@ export function OrdersTable<T extends { id: string }>({
   return (
     <div className="space-y-3">
       {selection && selection.selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3" role="region" aria-label="Selected orders">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/25 bg-gradient-to-r from-surface-indigo to-surface-violet p-3" role="region" aria-label="Selected orders">
           <span className="text-sm font-medium">{selection.selected.size} selected</span>
           {liveBulkActions.map((action) => (
             <Button key={action.id} variant={action.variant ?? "outline"} size="sm" onClick={() => action.onSelect(selectedRows)}>
@@ -172,7 +172,7 @@ export function OrdersTable<T extends { id: string }>({
           <div className="relative overflow-x-auto">
             <table className="w-full text-sm" aria-label={label}>
               <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
+                <tr className="border-b bg-gradient-to-r from-surface-indigo via-transparent to-surface-violet text-left text-xs text-muted-foreground">
                   {selection && (
                     <th className="w-10 p-3" scope="col">
                       <input
@@ -223,7 +223,10 @@ export function OrdersTable<T extends { id: string }>({
                   return (
                     <tr
                       key={row.id}
-                      className={cn("border-b transition-colors last:border-0", rowHref && "cursor-pointer hover:bg-muted/50")}
+                      className={cn(
+                        "border-b transition-colors duration-150 last:border-0 hover:bg-surface-indigo/60",
+                        rowHref && "cursor-pointer hover:bg-surface-indigo",
+                      )}
                       onClick={rowHref ? (e) => openRow(e, row) : undefined}
                     >
                       {selection && (

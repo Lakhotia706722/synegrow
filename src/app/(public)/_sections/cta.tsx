@@ -5,6 +5,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { MagneticButton } from "@/components/motion/magnetic-button";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, MessageSquare } from "lucide-react";
+import { RoutePath } from "@/components/visuals";
 
 function scrollTo(hash: string) {
   const el = document.querySelector(hash);
@@ -16,10 +17,13 @@ export function CtaSection() {
     <section id="cta" className="py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-accent/5 p-10 text-center sm:p-16">
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(79,70,229,0.15),transparent_60%)]"
-              aria-hidden="true"
+          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-surface-indigo via-background to-surface-lime px-6 py-12 text-center shadow-[0_30px_80px_-40px_var(--glow-primary)] sm:p-16">
+            <div className="pointer-events-none absolute inset-0 bg-mesh" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" aria-hidden="true" />
+            <RoutePath
+              variant="wave"
+              highlight="both"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-40"
             />
             <h2 className="relative font-heading text-3xl font-bold tracking-tight sm:text-4xl">
               Ready to Deliver in 60 Minutes?

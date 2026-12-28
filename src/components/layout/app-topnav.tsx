@@ -11,7 +11,8 @@ interface AppTopnavProps {
 
 export function AppTopnav({ onToggleSidebar, children }: AppTopnavProps) {
   return (
-    <header className="flex h-14 items-center gap-2 border-b border-border bg-background px-4">
+    <header className="relative flex h-14 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-primary/0 via-primary/60 to-accent/0" />
       {onToggleSidebar && (
         <Button
           variant="ghost"

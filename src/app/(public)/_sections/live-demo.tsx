@@ -4,20 +4,11 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "motion/react";
 import { Reveal } from "@/components/motion/reveal";
-import { Badge } from "@/components/ui/badge";
+import { OrderStatusBadge } from "@/components/orders/order-badges";
+import { AmbientBackdrop, RoutePath } from "@/components/visuals";
 import { Button } from "@/components/ui/button";
 import { runDemoJourney, type JourneyStep } from "@/lib/mock/demo-journey";
 import { Play, Pause, RotateCcw } from "lucide-react";
-
-const STATUS_COLORS: Record<string, "default" | "success" | "warning" | "destructive"> = {
-  created: "default",
-  confirmed: "default",
-  assigned: "warning",
-  pickedUp: "warning",
-  inTransit: "warning",
-  outForDelivery: "warning",
-  delivered: "success",
-};
 
 function formatPaise(paise: number): string {
   return `₹${(paise / 100).toFixed(2)}`;
@@ -62,17 +53,21 @@ function LiveDemoInner({ steps }: { steps: JourneyStep[] }) {
   const order = step.order;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-lg sm:p-8">
-      <div className="mb-6 flex gap-1">
+    <div className="relative overflow-hidden rounded-2xl border-gradient p-6 shadow-[0_24px_60px_-30px_var(--glow-primary)] sm:p-8">
+      <RoutePath
+        variant="wave"
+        rider={false}
+        highlight="none"
+        className="pointer-events-none absolute -top-4 right-0 h-24 w-64 opacity-30"
+      />
+      <div className="relative mb-6 flex gap-1" aria-hidden="true">
         {steps.map((_, i) => (
-          <div
-            key={i}
-            className="h-1 flex-1 rounded-full transition-colors duration-300"
-            style={{
-              backgroundColor:
-                i <= current ? "var(--primary)" : "var(--border)",
-            }}
-          />
+          <div key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+            <div
+              className="h-full w-full origin-left rounded-full bg-brand-gradient transition-transform duration-500 ease-out motion-reduce:transition-none"
+              style={{ transform: `scaleX(${i <= current ? 1 : 0})` }}
+            />
+          </div>
         ))}
       </div>
 
@@ -83,12 +78,11 @@ function LiveDemoInner({ steps }: { steps: JourneyStep[] }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.25 }}
+          className="relative"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-heading text-lg font-semibold">{step.label}</h3>
-            <Badge variant={STATUS_COLORS[order.status] ?? "default"}>
-              {order.status}
-            </Badge>
+            <OrderStatusBadge status={order.status} className="text-xs" />
           </div>
 
           <div className="mt-4 grid gap-3 text-sm">
@@ -127,7 +121,7 @@ function LiveDemoInner({ steps }: { steps: JourneyStep[] }) {
           </div>
 
           {step.notifications.length > 0 && (
-            <div className="mt-4 rounded-lg bg-muted/50 p-3">
+            <div className="mt-4 rounded-lg border border-primary/20 bg-surface-indigo p-3">
               <p className="text-xs text-muted-foreground">
                 Latest: {step.notifications[step.notifications.length - 1]!.title}
               </p>
@@ -136,7 +130,7 @@ function LiveDemoInner({ steps }: { steps: JourneyStep[] }) {
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-6 flex items-center justify-between">
+      <div className="relative mt-6 flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
           Step {current + 1} of {steps.length}
         </span>
@@ -176,8 +170,9 @@ function LiveDemoClient() {
   if (steps.length === 0) return null;
 
   return (
-    <section id="live-demo" className="py-24 md:py-32 bg-card/50">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="live-demo" className="relative overflow-hidden py-24 md:py-32 bg-card/50">
+      <AmbientBackdrop tone="soft" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">

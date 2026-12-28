@@ -40,9 +40,21 @@ const STEPS = [
   },
 ] as const;
 
+/** One tint per step so the journey reads as a progression of colour. */
+const STEP_TONES = [
+  "text-primary bg-surface-indigo border-primary/30",
+  "text-violet bg-surface-violet border-violet/30",
+  "text-electric bg-surface-electric border-electric/30",
+  "text-warning bg-surface-warning border-warning/30",
+  "text-lime-ink bg-surface-lime border-accent/40",
+  "text-success bg-surface-success border-success/30",
+] as const;
+
 export function HowItWorksSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const parcelRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
   useGsap(
@@ -63,14 +75,34 @@ export function HowItWorksSection() {
           },
         },
       );
+
+      if (parcelRef.current && trackRef.current) {
+        const track = trackRef.current;
+        gsap.fromTo(
+          parcelRef.current,
+          { y: 0 },
+          {
+            y: () => track.offsetHeight,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top 60%",
+              end: "bottom 60%",
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      }
     },
     [],
     containerRef,
   );
 
   return (
-    <section id="how-it-works" className="overflow-x-clip py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="how-it-works" className="relative overflow-x-clip py-24 md:py-32">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
@@ -83,12 +115,13 @@ export function HowItWorksSection() {
         </Reveal>
 
         <div ref={containerRef} className="relative mt-16 mx-auto max-w-3xl">
-          <div className="absolute left-8 top-0 bottom-0 hidden w-px bg-border md:block" aria-hidden="true">
+          <div ref={trackRef} className="absolute left-8 top-0 bottom-0 hidden w-0.5 -translate-x-1/2 rounded-full bg-border md:block" aria-hidden="true">
+            <div
+              ref={lineRef}
+              className="h-full w-full origin-top rounded-full bg-gradient-to-b from-primary via-violet to-success"
+            />
             {!reduced && (
-              <div
-                ref={lineRef}
-                className="h-full w-full origin-top bg-primary"
-              />
+              <div ref={parcelRef} className="absolute -top-2 left-1/2 -ml-2 size-4 rounded-full bg-accent shadow-[0_0_16px_var(--glow-accent)] ring-4 ring-accent/20" />
             )}
           </div>
 
@@ -100,13 +133,14 @@ export function HowItWorksSection() {
                   delay={reduced ? 0 : i * 0.08}
                 >
                   <div className="flex gap-4 md:gap-6">
-                    <div className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-card shadow-sm">
-                      <step.icon className="size-6 text-primary" />
-                      <span className="absolute -top-2 -left-2 flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                    <div className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-2xl bg-card shadow-sm">
+                      <div aria-hidden="true" className={cn("absolute inset-0 rounded-2xl border", STEP_TONES[i])} />
+                      <step.icon className={cn("relative size-6", STEP_TONES[i])} />
+                      <span className="absolute -top-2 -left-2 flex size-6 items-center justify-center rounded-full bg-brand-gradient text-[10px] font-bold text-primary-foreground shadow-sm">
                         {i + 1}
                       </span>
                     </div>
-                    <div className={cn("pt-2", i === STEPS.length - 1 && "pb-0")}>
+                    <div className={cn("flex-1 rounded-2xl border border-border/60 bg-card/70 p-4 backdrop-blur-sm transition-colors duration-200 hover:border-primary/30", i === STEPS.length - 1 && "pb-4")}>
                       <h3 className="font-heading text-lg font-semibold">{step.title}</h3>
                       <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
                         {step.description}

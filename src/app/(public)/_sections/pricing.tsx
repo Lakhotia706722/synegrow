@@ -1,9 +1,10 @@
 "use client";
 
 import { Reveal } from "@/components/motion/reveal";
-import { Badge } from "@/components/ui/badge";
 import { SERVICE_CONFIGS, type ServiceType } from "@/lib/types/service";
 import { Zap, Clock, Calendar, Truck, Check } from "lucide-react";
+import { TIER_TONES } from "@/components/visuals/tier-tones";
+import { cn } from "@/lib/utils";
 
 const TIER_META: Record<
   ServiceType,
@@ -65,8 +66,10 @@ const ORDER: ServiceType[] = ["instant", "sameDay", "nextDay", "onDemand"];
 
 export function PricingSection() {
   return (
-    <section id="pricing" className="py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="pricing" className="relative overflow-hidden py-24 md:py-32">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-mesh opacity-60" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
@@ -83,45 +86,50 @@ export function PricingSection() {
             const config = SERVICE_CONFIGS[type];
             const meta = TIER_META[type];
             const Icon = meta.icon;
+            const tone = TIER_TONES[type];
             return (
               <Reveal key={type} delay={i * 0.1}>
                 <div
-                  className={`relative flex h-full flex-col rounded-2xl border p-6 transition-transform hover:scale-[1.02] ${
+                  className={cn(
+                    "group relative flex h-full flex-col rounded-2xl p-6 hover-lift",
                     meta.highlight
-                      ? "border-accent/40 bg-accent/5"
-                      : "border-border bg-card"
-                  }`}
-                >
-                  {meta.highlight && (
-                    <Badge
-                      variant="success"
-                      className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px]"
-                    >
-                      Most Popular
-                    </Badge>
+                      ? "border-gradient-accent shadow-[0_24px_60px_-28px_var(--glow-accent)]"
+                      : "border border-border bg-card",
                   )}
-                  <Icon
-                    className={`mb-3 size-6 ${meta.highlight ? "text-accent" : "text-primary"}`}
-                  />
-                  <h3 className="font-heading text-lg font-semibold">{config.label}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                >
+                  <div aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 top-0 h-24 rounded-t-2xl bg-gradient-to-b to-transparent", tone.surface.replace("bg-", "from-"))} />
+                  {meta.highlight && (
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                      <div className="absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-accent/[0.08] to-transparent md:animate-shimmer" />
+                    </div>
+                  )}
+                  {meta.highlight && (
+                    <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-accent-foreground shadow-[0_0_16px_-4px_var(--glow-accent)]">
+                      Most Popular
+                    </span>
+                  )}
+                  <span className={cn("relative mb-3 flex size-10 items-center justify-center rounded-xl border border-current/20 bg-background/60", tone.text)}>
+                    <Icon className="size-5" />
+                  </span>
+                  <h3 className="relative font-heading text-lg font-semibold">{config.label}</h3>
+                  <p className="relative mt-1 text-xs text-muted-foreground">
                     Est. {formatTime(config.estimatedMinutes)}
                   </p>
 
-                  <div className="mt-4">
-                    <span className="font-heading text-3xl font-bold tabular-nums">
+                  <div className="relative mt-4">
+                    <span className={cn("font-heading text-3xl font-bold tabular-nums", tone.text)}>
                       {formatPaise(config.basePricePaise)}
                     </span>
                     <span className="text-sm text-muted-foreground"> base</span>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                  <p className="relative mt-1 text-xs text-muted-foreground tabular-nums">
                     + {formatPaise(config.perKmPaise)}/km · {formatPaise(config.weightSurchargePaise)}/500g surcharge
                   </p>
 
-                  <ul className="mt-6 flex flex-1 flex-col gap-2">
+                  <ul className="relative mt-6 flex flex-1 flex-col gap-2 border-t border-border/50 pt-4">
                     {meta.features.map((f) => (
                       <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                        <Check className={cn("mt-0.5 size-3.5 shrink-0", tone.text)} />
                         {f}
                       </li>
                     ))}

@@ -42,6 +42,17 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-violet: var(--violet);
+  --color-electric: var(--electric);
+  --color-code: var(--code-bg);
+  --color-code-foreground: var(--code-fg);
+  --color-surface-indigo: var(--surface-indigo);
+  --color-surface-violet: var(--surface-violet);
+  --color-surface-lime: var(--surface-lime);
+  --color-surface-electric: var(--surface-electric);
+  --color-surface-success: var(--surface-success);
+  --color-surface-warning: var(--surface-warning);
+  --color-surface-danger: var(--surface-danger);
 
   --font-sans: var(--font-inter);
   --font-heading: var(--font-sora);
@@ -94,6 +105,24 @@
   --sidebar-accent-foreground: #221f5e;
   --sidebar-border: #e4e5ef;
   --sidebar-ring: #4f46e5;
+  --violet: #7c3aed;
+  --electric: #2563eb;
+  /* Lime reads poorly on white: in light mode the lime accent text uses this deeper tone. */
+  --lime-ink: #4d7c0f;
+  --warning-ink: #b45309;
+  --code-bg: #12123a;
+  --code-fg: #d6d6f7;
+  --glow-primary: rgba(79, 70, 229, 0.18);
+  --glow-violet: rgba(124, 58, 237, 0.14);
+  --glow-accent: rgba(132, 204, 22, 0.14);
+  --surface-indigo: rgba(79, 70, 229, 0.07);
+  --surface-violet: rgba(124, 58, 237, 0.07);
+  --surface-lime: rgba(132, 204, 22, 0.1);
+  --surface-electric: rgba(37, 99, 235, 0.07);
+  --surface-success: rgba(22, 163, 74, 0.08);
+  --surface-warning: rgba(245, 158, 11, 0.1);
+  --surface-danger: rgba(220, 38, 38, 0.08);
+  --grid-line: rgba(20, 20, 43, 0.05);
 }
 
 .dark {
@@ -133,6 +162,23 @@
   --sidebar-accent-foreground: #d6d6ee;
   --sidebar-border: #26264a;
   --sidebar-ring: #4f46e5;
+  --violet: #8b5cf6;
+  --electric: #3b82f6;
+  --lime-ink: #c6f432;
+  --warning-ink: #f59e0b;
+  --code-bg: #08081c;
+  --code-fg: #d6d6f7;
+  --glow-primary: rgba(79, 70, 229, 0.32);
+  --glow-violet: rgba(139, 92, 246, 0.22);
+  --glow-accent: rgba(198, 244, 50, 0.14);
+  --surface-indigo: rgba(99, 102, 241, 0.12);
+  --surface-violet: rgba(139, 92, 246, 0.12);
+  --surface-lime: rgba(198, 244, 50, 0.09);
+  --surface-electric: rgba(59, 130, 246, 0.12);
+  --surface-success: rgba(52, 211, 153, 0.1);
+  --surface-warning: rgba(251, 191, 36, 0.1);
+  --surface-danger: rgba(248, 113, 113, 0.1);
+  --grid-line: rgba(244, 244, 251, 0.045);
 }
 
 @keyframes marquee {
@@ -146,6 +192,139 @@
 
 @utility animate-marquee {
   animation: marquee linear infinite;
+}
+
+/* ── Visual system: gradients, surfaces, motion ─────────────────────────── */
+@utility text-lime-ink {
+  color: var(--lime-ink);
+}
+/* Warning text that stays readable on light backgrounds. */
+@utility text-warning-ink {
+  color: var(--warning-ink);
+}
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--primary) 0%, var(--violet) 100%);
+}
+@utility text-brand-gradient {
+  background-image: linear-gradient(90deg, var(--primary), var(--violet) 45%, var(--lime-ink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-mesh {
+  background-image:
+    radial-gradient(40rem 28rem at 12% 0%, var(--glow-primary), transparent 70%),
+    radial-gradient(36rem 26rem at 92% 12%, var(--glow-violet), transparent 70%),
+    radial-gradient(30rem 22rem at 60% 100%, var(--glow-accent), transparent 70%);
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+/* Gradient ring: a transparent border filled by a gradient behind the padding box. */
+@utility border-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(135deg, var(--primary), var(--violet) 50%, var(--accent)) border-box;
+}
+@utility hover-lift {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -14px var(--glow-primary);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+    }
+  }
+}
+/* Gradient ring tinted for the flagship lime tier. */
+@utility border-gradient-accent {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(135deg, var(--accent), var(--success) 45%, var(--primary)) border-box;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, -3%, 0) scale(1.06); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes route-dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes burst {
+  0% { transform: scale(0.4); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@utility animate-drift {
+  animation: drift 18s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-float {
+  animation: float 6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-route-dash {
+  animation: route-dash 1.6s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-pulse-ring {
+  animation: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-shimmer {
+  animation: shimmer 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-burst {
+  animation: burst 900ms ease-out 1 forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+/* Elements that loop only while visible: `data-paused` is set by an IntersectionObserver. */
+[data-paused="true"] [class*="animate-"],
+[data-paused="true"][class*="animate-"] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drift,
+  .animate-float,
+  .animate-route-dash,
+  .animate-pulse-ring,
+  .animate-shimmer,
+  .animate-burst,
+  .animate-marquee {
+    animation: none !important;
+  }
 }
 
 @layer base {

@@ -132,7 +132,7 @@ export function AppSidebar({ role, userName, className }: AppSidebarProps) {
   return (
     <aside
       className={cn(
-        "hidden lg:flex flex-col border-r border-border bg-sidebar text-sidebar-foreground transition-[width] duration-200",
+        "relative hidden lg:flex flex-col border-r border-border bg-sidebar bg-gradient-to-b from-surface-indigo via-transparent to-surface-violet text-sidebar-foreground transition-[width] duration-200",
         collapsed ? "w-16" : "w-56",
         className
       )}
@@ -140,7 +140,9 @@ export function AppSidebar({ role, userName, className }: AppSidebarProps) {
       {/* Logo */}
       <div className={cn("flex h-14 items-center border-b border-border px-3", collapsed ? "justify-center" : "gap-2")}>
         <Link href="/" className="flex items-center gap-2 font-heading text-sm font-bold text-primary">
-          <Zap className="size-5 shrink-0" />
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-gradient text-primary-foreground shadow-[0_4px_14px_-4px_var(--glow-primary)]">
+            <Zap className="size-4" />
+          </span>
           {!collapsed && <span>{brand.name}</span>}
         </Link>
       </div>
@@ -155,13 +157,16 @@ export function AppSidebar({ role, userName, className }: AppSidebarProps) {
               <Link
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                  "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150",
                   active
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-gradient-to-r from-surface-indigo to-surface-violet text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
                 aria-current={active ? "page" : undefined}
               >
+                {active && (
+                  <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-brand-gradient" />
+                )}
                 <Icon className="size-4 shrink-0" />
                 {!collapsed && <span>{item.label}</span>}
               </Link>

@@ -56,7 +56,13 @@ function FaqItem({
   onToggle: () => void;
 }) {
   return (
-    <div className="border-b border-border">
+    <div
+      className={`rounded-xl border-b px-4 transition-colors duration-200 ${
+        open
+          ? "border-primary/20 bg-gradient-to-r from-surface-indigo via-surface-violet to-transparent"
+          : "border-border"
+      }`}
+    >
       <button
         type="button"
         onClick={onToggle}
@@ -65,7 +71,7 @@ function FaqItem({
       >
         <span className="pr-4 font-medium">{question}</span>
         <ChevronDown
-          className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`size-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180 text-primary" : "text-muted-foreground"}`}
         />
       </button>
       <AnimatePresence initial={false}>
@@ -89,7 +95,7 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="py-24 md:py-32">
+    <section id="faq" className="relative py-24 md:py-32">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="text-center font-heading text-3xl font-bold tracking-tight sm:text-4xl">

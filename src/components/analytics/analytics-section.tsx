@@ -52,13 +52,18 @@ export function AnalyticsSection({
   }
 
   return (
-    <Card className={cn("min-w-0", className)} aria-busy={loading || undefined}>
-      <CardHeader>
-        <CardTitle className="font-heading">{title}</CardTitle>
+    <Card className={cn("relative min-w-0 overflow-hidden", className)} aria-busy={loading || undefined}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-surface-indigo to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      <CardHeader className="relative">
+        <CardTitle className="flex items-center gap-2 font-heading">
+          <span aria-hidden="true" className="h-4 w-1 rounded-full bg-brand-gradient" />
+          {title}
+        </CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
         {action && <CardAction>{action}</CardAction>}
       </CardHeader>
-      <CardContent className="min-w-0">{body}</CardContent>
+      <CardContent className="relative min-w-0">{body}</CardContent>
     </Card>
   );
 }

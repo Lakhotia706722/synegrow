@@ -17,10 +17,12 @@ export function Skeleton({ className, rounded = "md" }: SkeletonProps) {
     <div
       aria-hidden
       className={cn(
-        "animate-pulse bg-muted",
+        "relative overflow-hidden bg-muted",
         roundedMap[rounded],
         className,
       )}
-    />
+    >
+      <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-foreground/[0.06] to-transparent animate-shimmer" />
+    </div>
   );
 }
